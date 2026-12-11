@@ -23,7 +23,9 @@ describe("infrastructure contracts", () => {
   });
 
   it("requires a typed API error", () => {
-    expect(ApiErrorSchema.safeParse({ error: { code: "NOT_FOUND", message: "Not found" } }).success).toBe(true);
+    expect(
+      ApiErrorSchema.safeParse({ error: { code: "NOT_FOUND", message: "Not found" } }).success,
+    ).toBe(true);
     expect(ApiErrorSchema.safeParse({ error: { code: "", message: "" } }).success).toBe(false);
   });
 });

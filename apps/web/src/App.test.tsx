@@ -14,8 +14,13 @@ describe("placeholder application shell", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("heading", { name: "Your job search, in one place." })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Your job search, in one place." }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Foundation in progress" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Job Search Assistant home" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Job Search Assistant home" })).toHaveAttribute(
+      "href",
+      "/",
+    );
   });
 });
