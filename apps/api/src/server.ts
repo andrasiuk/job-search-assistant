@@ -7,8 +7,9 @@ const config = loadConfig();
 const logger = createLogger(config.LOG_LEVEL);
 const database = openDatabase(config.DATA_DIR);
 const app = createApp(logger);
-const server = app.listen(config.API_PORT, config.API_HOST, () => {
-  logger.info({ host: config.API_HOST, port: config.API_PORT }, "API server listening");
+const server = app.listen(config.API_PORT, config.API_HOST);
+server.once("listening", () => {
+  logger.info("API server listening");
 });
 
 let shuttingDown = false;
@@ -32,8 +33,8 @@ function shutdown(): void {
 process.once("SIGTERM", shutdown);
 process.once("SIGINT", shutdown);
 
-server.on("error", (error: Error) => {
-  logger.fatal({ err: error }, "HTTP server failed");
+server.on("error", () => {
+  logger.fatal("HTTP server failed to listen");
   database.close();
   process.exitCode = 1;
 });
