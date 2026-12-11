@@ -26,9 +26,9 @@ export function createApp(logger: Logger): Express {
     response.status(404).json(body);
   });
 
-  const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
+  const errorHandler: ErrorRequestHandler = (_error, _request, response, _next) => {
     void _next;
-    logger.error({ err: error }, "Request failed");
+    logger.error("Request failed");
     const body = ApiErrorSchema.parse({
       error: { code: "INTERNAL_ERROR", message: "An unexpected error occurred." },
     });

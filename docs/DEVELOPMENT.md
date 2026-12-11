@@ -29,7 +29,7 @@ pnpm --filter @job-search/web dev
 
 The API defaults to `127.0.0.1:3000`; the web development server defaults to `127.0.0.1:5173`. Vite strips the `/api` prefix before forwarding same-origin requests. For example, `http://127.0.0.1:5173/api/health` reaches the local API’s `/health` endpoint. The proxy target can be overridden with `API_PROXY_TARGET`.
 
-The API logs readiness after it binds. If startup reports `HTTP server failed to listen`, check the configured bind address and whether the port is available. Startup events omit bind configuration values and raw listen errors.
+The API logs readiness after it binds. If startup reports `HTTP server failed to listen`, check the configured bind address and whether the port is available. Startup events omit bind configuration values and raw listen errors. Request failures log a fixed message without the request body or the original parser error.
 
 ## Quality commands
 
