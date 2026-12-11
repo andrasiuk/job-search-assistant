@@ -5,7 +5,7 @@ The local runtime contains exactly two application services:
 - `web`: an unprivileged Nginx container serving the static React build and proxying same-origin `/api/` requests.
 - `api`: an unprivileged Express container with embedded SQLite/Drizzle scaffolding.
 
-SQLite is not a separate service. Its files live in the private named volume `job-search-assistant-runtime`.
+SQLite is not a separate service. Its files live in the private named volume `job-search-assistant-runtime`. This name is shared across Compose projects on the same Docker host. For a second checkout or a local test, use an override that assigns its `job-search-runtime` volume a distinct Docker volume name, as shown in the recovery procedure.
 
 ## Start
 
@@ -36,21 +36,36 @@ Ordinary `docker compose down` preserves the named runtime volume. Do not use `d
 
 ## Back up the runtime volume
 
-Run these commands from the repository root after building the API image. Stopping the services before archiving keeps the SQLite database and its journal files consistent. The archive is private runtime data. Keep it outside the checkout.
+Run these commands from the repository root after starting the API at least once. If `docker compose down` removed the containers, run `docker compose up -d` first. The backup stops the stack and checks for other containers that still mount its runtime volume. Keep all other writers stopped until the archive is complete. The archive is private runtime data. Keep it outside the checkout.
 
 ```sh
 umask 077
 backup_dir=$(mktemp -d "$HOME/job-search-backup.XXXXXXXX")
 backup="$backup_dir/runtime.tar.gz"
 
-docker compose stop &&
-  docker compose run --rm --no-deps -T api tar -C /var/lib/job-search-assistant -czf - . > "$backup.partial" &&
-  tar -tzf "$backup.partial" >/dev/null &&
-  mv "$backup.partial" "$backup" &&
+(
+  set -e
+  api_container=$(docker compose ps --all --quiet api)
+  if [ -z "$api_container" ]; then
+    echo "Start the API once before backing up its volume." >&2
+    exit 1
+  fi
+  source_volume=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/job-search-assistant"}}{{.Name}}{{end}}{{end}}' "$api_container")
+  test -n "$source_volume"
+  docker compose stop
+  active_mounts=$(docker ps --quiet --filter "volume=$source_volume")
+  if [ -n "$active_mounts" ]; then
+    echo "Another running container mounts the runtime volume. Stop it before taking a backup." >&2
+    exit 1
+  fi
+  docker compose run --rm --no-deps -T api tar -C /var/lib/job-search-assistant -czf - . > "$backup.partial"
+  tar -tzf "$backup.partial" >/dev/null
+  mv "$backup.partial" "$backup"
   docker compose up -d
+)
 ```
 
-Keep the path in `$backup` for recovery. If backup fails, review the error and restart the original services with `docker compose up -d`. An archive with the `.partial` suffix is incomplete.
+Keep the path in `$backup` for recovery. If backup fails, resolve the error before retrying or restarting the original services with `docker compose up -d`. An archive with the `.partial` suffix is incomplete.
 
 ## Restore into a new volume
 
@@ -79,7 +94,7 @@ restored_compose() {
 )
 ```
 
-After the services pass their health checks, verify the restored data. Keep the override and use it in subsequent Compose commands while running from the restored volume. To return to the original volume, stop the restored services and start the default configuration:
+After the services pass their health checks, verify the restored data. Keep the override and use it in subsequent Compose commands while running from the restored volume. If extraction, health checks, or data verification fail, return to the original volume with the same rollback commands:
 
 ```sh
 restored_compose stop && docker compose up -d
