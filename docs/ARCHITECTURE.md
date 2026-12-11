@@ -17,11 +17,11 @@ The local runtime contains exactly two application services: `web` and `api`. SQ
 
 ## Workspace boundaries
 
-| Workspace | Responsibility in the foundation | Explicit exclusions |
-| --- | --- | --- |
-| `apps/web` | Accessible React/Vite shell, routing/query-provider baseline and same-origin API proxy | Job list, profile/onboarding, selection, application and product screens |
-| `apps/api` | Express bootstrap, Zod-validated configuration, Pino logging, Helmet, health endpoint, graceful shutdown, SQLite/Drizzle connection scaffolding | Product routes, business tables, AI/Telegram/source clients, workers and schedulers |
-| `packages/contracts` | Shared Zod infrastructure/API boundary schemas and inferred TypeScript types | Job, profile, application and selection DTOs |
+| Workspace            | Responsibility in the foundation                                                                                                                | Explicit exclusions                                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `apps/web`           | Accessible React/Vite shell, routing/query-provider baseline and same-origin API proxy                                                          | Job list, profile/onboarding, selection, application and product screens            |
+| `apps/api`           | Express bootstrap, Zod-validated configuration, Pino logging, Helmet, health endpoint, graceful shutdown, SQLite/Drizzle connection scaffolding | Product routes, business tables, AI/Telegram/source clients, workers and schedulers |
+| `packages/contracts` | Shared Zod infrastructure/API boundary schemas and inferred TypeScript types                                                                    | Job, profile, application and selection DTOs                                        |
 
 The repository is a TypeScript/pnpm workspace. Shared compiler and quality configuration lives at the root. Package builds follow workspace dependency order; the contracts package is built before API consumers.
 

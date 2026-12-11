@@ -3,7 +3,7 @@ FROM node:26.15.0-bookworm-slim AS build
 WORKDIR /workspace
 RUN npm install --global pnpm@12.29.0
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY packages/contracts/package.json packages/contracts/package.json
