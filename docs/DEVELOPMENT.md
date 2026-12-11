@@ -14,6 +14,12 @@ pnpm install --frozen-lockfile
 
 ## Run the applications
 
+Build the shared contracts before starting the API from a fresh checkout. Run this command again after changing the contracts:
+
+```sh
+pnpm --filter @job-search/contracts build
+```
+
 Run the API and web development servers in separate terminals:
 
 ```sh
@@ -21,7 +27,7 @@ pnpm --filter @job-search/api dev
 pnpm --filter @job-search/web dev
 ```
 
-The API defaults to `127.0.0.1:3000`; the web development server defaults to `127.0.0.1:5173`. Vite proxies same-origin `/api` requests to the local API. The proxy target can be overridden with `API_PROXY_TARGET`.
+The API defaults to `127.0.0.1:3000`; the web development server defaults to `127.0.0.1:5173`. Vite strips the `/api` prefix before forwarding same-origin requests. For example, `http://127.0.0.1:5173/api/health` reaches the local API’s `/health` endpoint. The proxy target can be overridden with `API_PROXY_TARGET`.
 
 ## Quality commands
 
