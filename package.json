@@ -11,7 +11,7 @@
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check .",
     "typecheck": "tsc --build --pretty false && pnpm --filter @job-search/web typecheck",
-    "test": "vitest run",
+    "test": "pnpm --filter @job-search/contracts build && vitest run",
     "build": "pnpm -r --if-present build"
   },
   "devDependencies": {

@@ -7,14 +7,16 @@ The local runtime contains exactly two application services:
 
 SQLite is not a separate service. Its files live in the private named volume `job-search-assistant-runtime`. This name is shared across Compose projects on the same Docker host. For a second checkout or a local test, use an override that assigns its `job-search-runtime` volume a distinct Docker volume name, as shown in the recovery procedure.
 
+## Configure the web port
+
+The web service binds to `127.0.0.1` and uses port `4173` by default. To customize the port, set `WEB_PORT` in the repository root `.env` or in the shell running Compose. If you have no `.env`, use `.env.example` as the template. The API has no published host port. Its bind address, port, log level, and storage path inside the container come from `compose.yaml`. See [host development settings](DEVELOPMENT.md#configure-the-host-development-servers) for the non-containerized API and Vite commands.
+
 ## Start
 
 ```sh
 docker compose up --build -d
 docker compose ps
 ```
-
-The browser-facing port is bound only to `127.0.0.1`; it defaults to `4173` and can be changed with `WEB_PORT` in an untracked local `.env` file. The API has no published host port.
 
 ## Verify
 
@@ -23,7 +25,7 @@ curl --fail http://127.0.0.1:4173/healthz
 curl --fail http://127.0.0.1:4173/api/health
 ```
 
-The first endpoint checks the web container. The second is proxied to the API's typed health endpoint.
+The first endpoint checks the web container. The second is proxied to the API's typed health endpoint. If you set `WEB_PORT`, use that port in both commands.
 
 ## Logs and stop
 
