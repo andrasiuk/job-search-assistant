@@ -80,6 +80,24 @@ jobs:
       - name: Validate Compose configuration
         run: docker compose config --quiet
 
+      - name: Verify Docker ignores private workspace files
+        shell: bash
+        run: |
+          fixture="$(mktemp -d)"
+          trap 'rm -rf "$fixture"' EXIT
+          mkdir -p "$fixture/context/apps/api/data" "$fixture/context/apps/web/uploads"
+          cp .dockerignore "$fixture/context/"
+          touch "$fixture/context/.env.example" "$fixture/context/apps/api/README.md" \
+            "$fixture/context/apps/api/.env" "$fixture/context/apps/api/data/example.sqlite" \
+            "$fixture/context/apps/web/uploads/example.txt"
+          printf 'FROM scratch\nCOPY . /\n' | docker build --file - --network none \
+            --output "type=local,dest=$fixture/output" "$fixture/context"
+          test -f "$fixture/output/.env.example"
+          test -f "$fixture/output/apps/api/README.md"
+          test ! -e "$fixture/output/apps/api/.env"
+          test ! -e "$fixture/output/apps/api/data"
+          test ! -e "$fixture/output/apps/web/uploads"
+
       - name: Start local Compose stack
         run: docker compose up --build -d
 

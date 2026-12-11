@@ -34,4 +34,6 @@ docker compose down
 
 Ordinary `docker compose down` preserves the named runtime volume. Do not use `docker compose down --volumes` as a normal stop or troubleshooting step: it deletes persisted runtime data. The volume is private local application state and must never be copied into the public source repository.
 
+The Docker build context excludes local environment files, package-manager credentials, runtime data, and generated outputs at any workspace depth. The root `.env.example` is included as a public configuration template. CI verifies the exclusions with synthetic workspace files.
+
 The Compose topology has no public ingress, tunnel, cloud deployment, database container, Redis, broker, scheduler or worker.
