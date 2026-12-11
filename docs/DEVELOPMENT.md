@@ -35,6 +35,8 @@ pnpm build
 
 Tests use synthetic data, temporary isolated directories and local HTTP servers. They do not call live job sources, paid APIs, Telegram or employer systems.
 
+Repository-level pnpm settings are in `pnpm-workspace.yaml`. CI scans checked-out Git commits with Gitleaks and requires the same scanner to detect a generated synthetic token in a temporary directory. The detection check fails if the scanner reports no finding or cannot complete the scan.
+
 ## Scope reminder
 
 This milestone provides infrastructure only. Job discovery, profile data, application workflows, selection, AI integrations and live source adapters are not implemented.

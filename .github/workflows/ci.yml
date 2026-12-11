@@ -47,13 +47,17 @@ jobs:
         run: |
           fixture="$(mktemp -d)"
           trap 'rm -rf "$fixture"' EXIT
-          printf '%s\n' 'ghp_abcdefghijklmnopqrstuvwxyz0123456789' > "$fixture/synthetic.txt"
-          set +e
-          output="$(docker run --rm -v "$fixture:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f dir /repo --no-git --redact 2>&1)"
-          status=$?
-          set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$output" | grep -q 'Finding:'; then
+          # Build the fake credential only inside the disposable fixture directory.
+          digest="$(printf '%s' 'job-search-assistant-gitleaks-fixture' | sha256sum)"
+          printf '%s_%s\n' 'ghp' "${digest:0:36}" > "$fixture/synthetic.txt"
+          status=0
+          docker run --rm -v "$fixture:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f dir /repo --redact --exit-code 23 >/dev/null 2>&1 || status=$?
+          if [ "$status" -eq 0 ]; then
             echo "Gitleaks did not detect the isolated synthetic test token."
+            exit 1
+          fi
+          if [ "$status" -ne 23 ]; then
+            echo "Gitleaks could not complete the isolated scan (exit $status)."
             exit 1
           fi
           echo "Gitleaks detected the isolated synthetic token as expected."

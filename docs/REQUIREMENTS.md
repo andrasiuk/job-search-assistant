@@ -31,7 +31,7 @@ Stable requirement IDs are provided for implementation tasks and acceptance test
 | TG-06 | Non-selected jobs remain available in the UI subject to retention; explicit dismissal is distinct from not selecting. Duplicate deliveries/updates must not create duplicate applications. |
 | APP-01 | Selecting a job from Telegram or web creates or reuses its application and schedules preparation. The interfaces share authoritative backend state. |
 | APP-02 | Generate a CV fit report with actionable advice, tailored CV in both PDF and DOCX, cover letter, match report and concise job preparation report from the confirmed profile, base CV and job snapshot. |
-| APP-03 | Analyze actual base and tailored CV content against the same job requirements/rubric; identify evidence, gaps and changes. Validate claims against confirmed facts and cap regeneration attempts. Perform basic parse/text/section checks on both final files; no full ATS simulator. |
+| APP-03 | Analyze actual base and tailored CV content against the same job requirements/rubric; identify evidence, gaps and changes. Validate claims against confirmed facts and cap regeneration attempts. Check parsing, text, and sections in both final files; no full ATS simulator. |
 | APP-04 | Support document review, manual editing, export, copying cover letters, retry and explicit regeneration; retain previous versions and provenance. |
 | APP-05 | Record generation status and surface errors; notify when ready. A failure must not discard selection or previous successful documents. |
 | APP-06 | Provide the original application link. Only the user's explicit action marks an application as submitted; store the date, URL and actual document versions if known. No automated form filling or submission in MVP. |
