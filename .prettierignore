@@ -1,0 +1,11 @@
+.factory/**
+.agents/**
+node_modules/
+dist/
+coverage/
+pnpm-lock.yaml
+docs/PRODUCT_VISION.md
+docs/REQUIREMENTS.md
+docs/APPLICATION_FLOW.md
+docs/ROADMAP.md
+docs/JOB_SOURCE_RESEARCH.md

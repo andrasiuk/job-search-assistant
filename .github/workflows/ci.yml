@@ -1,0 +1,175 @@
+name: Validate
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+      - chore/eng-20-26-foundation
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out source
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f
+        with:
+          node-version-file: .node-version
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+        with:
+          version: 12.29.0
+          run_install: false
+
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Scan Git history for secrets
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          range="$HEAD_SHA"
+          if [[ "$BASE_SHA" != '0000000000000000000000000000000000000000' ]]; then
+            range="$BASE_SHA..$HEAD_SHA"
+          fi
+          commit_count="$(git rev-list --count "$range")"
+          echo "Checking a Git range containing $commit_count commits."
+          docker run --rm --network none \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            -v "$GITHUB_WORKSPACE:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --log-opts="--diff-merges=first-parent $range" --redact=100 --exit-code 1
+
+      - name: Verify secret scanner detects a synthetic token
+        shell: bash
+        run: |
+          fixture="$(mktemp -d)"
+          trap 'rm -rf "$fixture"' EXIT
+          git -C "$fixture" init --quiet -b main
+          git -C "$fixture" config user.name 'CI fixture'
+          git -C "$fixture" config user.email 'ci-fixture@example.test'
+          git -C "$fixture" commit --quiet --allow-empty -m 'Fixture baseline'
+          base="$(git -C "$fixture" rev-parse HEAD)"
+          git -C "$fixture" switch --quiet -c side
+          touch "$fixture/control.txt"
+          git -C "$fixture" add control.txt
+          git -C "$fixture" commit --quiet -m 'Fixture side branch'
+          git -C "$fixture" switch --quiet main
+          git -C "$fixture" merge --quiet --no-ff --no-commit side
+          # Add the fake credential only to the disposable merge commit.
+          digest="$(printf '%s' 'job-search-assistant-gitleaks-fixture' | sha256sum)"
+          printf '%s_%s\n' 'ghp' "${digest:0:36}" > "$fixture/synthetic.txt"
+          git -C "$fixture" add synthetic.txt
+          git -C "$fixture" commit --quiet -m 'Add fixture in the merge result'
+          git -C "$fixture" rm --quiet synthetic.txt
+          git -C "$fixture" commit --quiet -m 'Remove fixture before the branch tip'
+          status=0
+          docker run --rm --network none \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            -v "$fixture:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --log-opts="--diff-merges=first-parent $base..HEAD" --redact=100 --exit-code 23 > /dev/null 2>&1 || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "Gitleaks did not detect the isolated synthetic test token."
+            exit 1
+          fi
+          if [ "$status" -ne 23 ]; then
+            echo "Gitleaks could not complete the isolated scan (exit $status)."
+            exit 1
+          fi
+          echo "Gitleaks detected the isolated synthetic token as expected."
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Test
+        run: pnpm test
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Production build
+        run: pnpm build
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Verify Docker ignores private workspace files
+        shell: bash
+        run: |
+          fixture="$(mktemp -d)"
+          trap 'rm -rf "$fixture"' EXIT
+          mkdir -p "$fixture/context/apps/api/data" "$fixture/context/apps/web/uploads"
+          cp .dockerignore "$fixture/context/"
+          touch "$fixture/context/.env.example" "$fixture/context/apps/api/README.md" \
+            "$fixture/context/apps/api/.env" "$fixture/context/apps/api/data/example.sqlite" \
+            "$fixture/context/apps/web/uploads/example.txt"
+          printf 'FROM scratch\nCOPY . /\n' | docker build --file - --network none \
+            --output "type=local,dest=$fixture/output" "$fixture/context"
+          test -f "$fixture/output/.env.example"
+          test -f "$fixture/output/apps/api/README.md"
+          test ! -e "$fixture/output/apps/api/.env"
+          test ! -e "$fixture/output/apps/api/data"
+          test ! -e "$fixture/output/apps/web/uploads"
+
+      - name: Start local Compose stack
+        run: docker compose up --build -d
+
+      - name: Verify web and API health
+        shell: bash
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/healthz >/dev/null \
+              && curl --fail --silent http://127.0.0.1:4173/api/health >/dev/null; then
+              echo "Web and API health endpoints are ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose ps
+          docker compose logs web api
+          exit 1
+
+      - name: Verify runtime volume survives down and up
+        shell: bash
+        run: |
+          docker compose exec -T api node -e "require('node:fs').writeFileSync('/var/lib/job-search-assistant/.ci-persistence-probe', 'persisted')"
+          docker compose down
+          docker compose up -d
+          for attempt in $(seq 1 30); do
+            if docker compose exec -T api node -e "const fs=require('node:fs'); if (fs.readFileSync('/var/lib/job-search-assistant/.ci-persistence-probe','utf8') !== 'persisted') process.exit(1)"; then
+              echo "Runtime volume survived Compose down/up."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose ps
+          docker compose logs api
+          exit 1
+
+      - name: Clean up CI containers and volume
+        if: always()
+        run: docker compose down --volumes

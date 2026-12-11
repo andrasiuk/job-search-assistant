@@ -1,0 +1,212 @@
+{
+  "schema_version": 2,
+  "selection_version": 1,
+  "registry_scope": "application",
+  "default_role": "project-manager",
+  "factory_version": "1.0.0-pre.5",
+  "shared_contract": ".factory/prompts/contract.md",
+  "roles": [
+    {
+      "id": "business-analyst",
+      "name": "Business Analyst",
+      "version": "1.2.0",
+      "prompt": ".factory/prompts/business-analyst.md",
+      "skill": ".agents/skills/factory-business-analyst/SKILL.md",
+      "tools": [
+        "repository-read",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "BA",
+        "бизнес-аналитик",
+        "бизнес аналитик"
+      ]
+    },
+    {
+      "id": "project-manager",
+      "name": "Project Manager",
+      "version": "1.2.0",
+      "prompt": ".factory/prompts/project-manager.md",
+      "skill": ".agents/skills/factory-project-manager/SKILL.md",
+      "tools": [
+        "repository-read",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "PM",
+        "проектный менеджер",
+        "менеджер проекта"
+      ]
+    },
+    {
+      "id": "solution-architect",
+      "name": "Solution Architect",
+      "version": "1.1.0",
+      "prompt": ".factory/prompts/solution-architect.md",
+      "skill": ".agents/skills/factory-solution-architect/SKILL.md",
+      "tools": [
+        "repository-read-write-docs",
+        "web",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "SA",
+        "архитектор решений"
+      ]
+    },
+    {
+      "id": "tech-lead",
+      "name": "Tech Lead",
+      "version": "1.2.0",
+      "prompt": ".factory/prompts/tech-lead.md",
+      "skill": ".agents/skills/factory-tech-lead/SKILL.md",
+      "tools": [
+        "repository-read-write-docs",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "TL",
+        "техлид",
+        "технический лидер"
+      ]
+    },
+    {
+      "id": "backend-developer",
+      "name": "Backend Developer",
+      "version": "1.2.0",
+      "prompt": ".factory/prompts/backend-developer.md",
+      "skill": ".agents/skills/factory-backend-developer/SKILL.md",
+      "tools": [
+        "repository-read-write",
+        "shell",
+        "github-pr",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "Backend",
+        "бэкенд-разработчик"
+      ]
+    },
+    {
+      "id": "frontend-developer",
+      "name": "Frontend Developer",
+      "version": "1.2.0",
+      "prompt": ".factory/prompts/frontend-developer.md",
+      "skill": ".agents/skills/factory-frontend-developer/SKILL.md",
+      "tools": [
+        "repository-read-write",
+        "shell",
+        "github-pr",
+        "linear-read-write",
+        "browser-if-available"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "Frontend",
+        "фронтенд-разработчик"
+      ]
+    },
+    {
+      "id": "fullstack-developer",
+      "name": "Full-stack Developer",
+      "version": "1.1.0",
+      "prompt": ".factory/prompts/fullstack-developer.md",
+      "skill": ".agents/skills/factory-fullstack-developer/SKILL.md",
+      "tools": [
+        "repository-read-write",
+        "shell",
+        "github-pr",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "Fullstack",
+        "Full Stack Developer",
+        "фулстек-разработчик"
+      ]
+    },
+    {
+      "id": "code-reviewer",
+      "name": "Code Reviewer",
+      "version": "1.2.0",
+      "prompt": ".factory/prompts/code-reviewer.md",
+      "skill": ".agents/skills/factory-code-reviewer/SKILL.md",
+      "tools": [
+        "repository-read",
+        "shell-read-and-tests",
+        "github-review",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "Reviewer",
+        "ревьюер",
+        "код-ревьюер"
+      ]
+    },
+    {
+      "id": "qa-engineer",
+      "name": "QA Engineer",
+      "version": "1.2.0",
+      "prompt": ".factory/prompts/qa-engineer.md",
+      "skill": ".agents/skills/factory-qa-engineer/SKILL.md",
+      "tools": [
+        "repository-read-write-tests",
+        "shell",
+        "linear-read-write",
+        "browser-if-available"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "QA",
+        "тестировщик",
+        "инженер QA"
+      ]
+    },
+    {
+      "id": "devops-engineer",
+      "name": "DevOps Engineer",
+      "version": "1.1.0",
+      "prompt": ".factory/prompts/devops-engineer.md",
+      "skill": ".agents/skills/factory-devops-engineer/SKILL.md",
+      "tools": [
+        "repository-read-write",
+        "shell",
+        "github-config-if-authorized",
+        "linear-read-write",
+        "web"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "DevOps",
+        "девопс-инженер"
+      ]
+    }
+  ],
+  "external_dependencies": []
+}
