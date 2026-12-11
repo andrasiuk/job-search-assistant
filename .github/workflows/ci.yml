@@ -20,7 +20,7 @@ jobs:
   validate:
     name: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Check out source
         uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
@@ -76,8 +76,41 @@ jobs:
       - name: Validate Compose configuration
         run: docker compose config --quiet
 
-      - name: Build API image
-        run: docker build --file apps/api/Dockerfile --tag job-search-api:ci .
+      - name: Start local Compose stack
+        run: docker compose up --build -d
 
-      - name: Build web image
-        run: docker build --file apps/web/Dockerfile --tag job-search-web:ci .
+      - name: Verify web and API health
+        shell: bash
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/healthz >/dev/null \
+              && curl --fail --silent http://127.0.0.1:4173/api/health >/dev/null; then
+              echo "Web and API health endpoints are ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose ps
+          docker compose logs web api
+          exit 1
+
+      - name: Verify runtime volume survives down and up
+        shell: bash
+        run: |
+          docker compose exec -T api node -e "require('node:fs').writeFileSync('/var/lib/job-search-assistant/.ci-persistence-probe', 'persisted')"
+          docker compose down
+          docker compose up -d
+          for attempt in $(seq 1 30); do
+            if docker compose exec -T api node -e "const fs=require('node:fs'); if (fs.readFileSync('/var/lib/job-search-assistant/.ci-persistence-probe','utf8') !== 'persisted') process.exit(1)"; then
+              echo "Runtime volume survived Compose down/up."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose ps
+          docker compose logs api
+          exit 1
+
+      - name: Clean up CI containers and volume
+        if: always()
+        run: docker compose down --volumes
