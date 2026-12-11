@@ -27,6 +27,7 @@ export function createApp(logger: Logger) {
   });
 
   const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
+    void _next;
     logger.error({ err: error }, "Request failed");
     const body = ApiErrorSchema.parse({
       error: { code: "INTERNAL_ERROR", message: "An unexpected error occurred." },
