@@ -36,7 +36,7 @@ Ordinary `docker compose down` preserves the named runtime volume. Do not use `d
 
 ## Back up the runtime volume
 
-Run these commands from the repository root after starting the API at least once. If `docker compose down` removed the containers, run `docker compose up -d` first. The backup stops the stack and checks for other containers that still mount its runtime volume. Keep all other writers stopped until the archive is complete. The archive is private runtime data. Keep it outside the checkout.
+Run these commands from the repository root after starting the API at least once. If `docker compose down` removed the containers, run `docker compose up -d` first. The backup uses the volume mounted by the existing API container, including when a restore override is active. It stops the stack and checks for other containers that still mount that volume. Keep all other writers stopped until the archive is complete. The archive is private runtime data. Keep it outside the checkout.
 
 ```sh
 umask 077
@@ -52,20 +52,23 @@ backup="$backup_dir/runtime.tar.gz"
   fi
   source_volume=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/job-search-assistant"}}{{.Name}}{{end}}{{end}}' "$api_container")
   test -n "$source_volume"
+  api_image=$(docker inspect --format '{{.Image}}' "$api_container")
   docker compose stop
   active_mounts=$(docker ps --quiet --filter "volume=$source_volume")
   if [ -n "$active_mounts" ]; then
     echo "Another running container mounts the runtime volume. Stop it before taking a backup." >&2
     exit 1
   fi
-  docker compose run --rm --no-deps -T api tar -C /var/lib/job-search-assistant -czf - . > "$backup.partial"
+  docker run --rm --network none --read-only \
+    --mount "type=volume,source=$source_volume,target=/var/lib/job-search-assistant,readonly" \
+    --entrypoint tar "$api_image" -C /var/lib/job-search-assistant -czf - . > "$backup.partial"
   tar -tzf "$backup.partial" >/dev/null
   mv "$backup.partial" "$backup"
-  docker compose up -d
+  docker compose start --wait --wait-timeout 60
 )
 ```
 
-Keep the path in `$backup` for recovery. If backup fails, resolve the error before retrying or restarting the original services with `docker compose up -d`. An archive with the `.partial` suffix is incomplete.
+Keep the path in `$backup` for recovery. If backup fails, resolve the error before retrying or restarting the existing services with `docker compose start`. An archive with the `.partial` suffix is incomplete.
 
 ## Restore into a new volume
 
