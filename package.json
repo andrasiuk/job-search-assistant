@@ -23,13 +23,5 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
     "vitest": "5.1.2"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@tailwindcss/oxide",
-      "better-sqlite3",
-      "esbuild",
-      "lightningcss"
-    ]
   }
 }
