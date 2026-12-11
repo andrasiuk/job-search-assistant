@@ -1,0 +1,29 @@
+{
+  "name": "@job-search/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -b",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -b --pretty false"
+  },
+  "dependencies": {
+    "@job-search/contracts": "workspace:*",
+    "better-sqlite3": "13.2.0",
+    "drizzle-orm": "0.45.4",
+    "express": "5.3.0",
+    "helmet": "8.3.0",
+    "pino": "10.4.0",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
+    "@types/express": "5.0.6",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.20.6",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
