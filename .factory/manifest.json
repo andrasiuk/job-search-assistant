@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "factory_version": "1.0.0-pre.5",
+  "roles": [
+    "business-analyst",
+    "project-manager",
+    "solution-architect",
+    "tech-lead",
+    "backend-developer",
+    "frontend-developer",
+    "fullstack-developer",
+    "code-reviewer",
+    "qa-engineer",
+    "devops-engineer"
+  ],
+  "files": {
+    ".factory/prompts/contract.md": "9926358db2ed7c3c6418b697aa1d9b5f542547856ea53cf8347a183bb5d54700",
+    ".factory/prompts/business-analyst.md": "caa51298e56851d0beb7638ae9ad816824fbc789fcfcf9d621159dd12194df9c",
+    ".agents/skills/factory-business-analyst/SKILL.md": "8754ebe9cae5eab2daf85dafaafcef6654fde69d6a461135874af6e4df7e5091",
+    ".factory/prompts/project-manager.md": "d1192deb9535f25f5581aaff2793fca80db6285c65d7885cc4d5b3846b655c4e",
+    ".agents/skills/factory-project-manager/SKILL.md": "46531c65b7a14355a7ebab288932b159c0e35bc1669aa67797d555a92ca15708",
+    ".factory/prompts/solution-architect.md": "859a3dbf20b09753f7d26fe00daeeeeffee6645f40f451f8e77d14c99de336c6",
+    ".agents/skills/factory-solution-architect/SKILL.md": "c5f876cd0f99bfbdf1dd0dd74d37ff3446ad94e3b5f982e35397137c27e4a815",
+    ".factory/prompts/tech-lead.md": "c2669145658256ad58168ba173034b16739506148b476bdb1367a147a5ab9f2c",
+    ".agents/skills/factory-tech-lead/SKILL.md": "5c34f2fa98063049fd6bae7dd0dac01da26407afe33731b66f922753f9e92a2d",
+    ".factory/prompts/backend-developer.md": "f89d217f7653a10a25d7bf2989e455b74d0a16f7338d42af5ba3f5bc750bc01e",
+    ".agents/skills/factory-backend-developer/SKILL.md": "b9b301f422a4c11b5753110d8a2d38a84be67c216852c17eadac085b8e3c06e2",
+    ".factory/prompts/frontend-developer.md": "f97ce9b94401a65bf652058b170d6b13a3275e10b6dc3636cb51fcb2d12951c5",
+    ".agents/skills/factory-frontend-developer/SKILL.md": "29fe56e224b2b876fe30e381b79378d899abf31a32986bb9aef09ac85e8e2d50",
+    ".factory/prompts/fullstack-developer.md": "fe04c78529ed9bd733dafd8ae26c8856f6197192c917ebd0c3a3e1ec6e45a90a",
+    ".agents/skills/factory-fullstack-developer/SKILL.md": "9382f61e05cbf3af4edb7be04aefe79550426aa6b9262e32914b00f3a619bbf5",
+    ".factory/prompts/code-reviewer.md": "75df4fdc03a16daa533a7af1da14f65b9d1855f219316f9542cecf0331b9984b",
+    ".agents/skills/factory-code-reviewer/SKILL.md": "9fb240b98ba1a505d75e4636fd3897d0f8009bf732a7f57a10ac96a5caaca0de",
+    ".factory/prompts/qa-engineer.md": "48b860d8c3edf7a7babe9cfe4ef579527dd57db29fb56cdf1517323d53930af8",
+    ".agents/skills/factory-qa-engineer/SKILL.md": "aa0247444ba3d66f45968edd0e5d92e868d228f78cb06e1d3ca0aa534c30b321",
+    ".factory/prompts/devops-engineer.md": "a49880c52529861b21cc6b437c01c058b05cc3d95acaec5f9d2fe24e0d53ed06",
+    ".agents/skills/factory-devops-engineer/SKILL.md": "59139bcb3e7e338bda8f9bc07244c43567f5d97a7599695232e99c3931d4b5a3",
+    ".factory/registry.json": "08d5466783cf215b9dd244425d2e9212305aeda0c042d3676a878005cbac626e"
+  }
+}
