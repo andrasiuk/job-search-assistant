@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -17,8 +17,8 @@ describe("SQLite infrastructure", () => {
     const directory = mkdtempSync(join(tmpdir(), "job-search-api-test-"));
     temporaryDirectories.push(directory);
     const database = openDatabase(directory);
-
-    expect(database.client.prepare("SELECT 1 AS value").get()).toEqual({ value: 1 });
     database.close();
+
+    expect(existsSync(join(directory, "job-search-assistant.sqlite"))).toBe(true);
   });
 });

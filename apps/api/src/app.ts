@@ -1,9 +1,9 @@
 import { ApiErrorSchema, HealthResponseSchema } from "@job-search/contracts";
-import express, { type ErrorRequestHandler } from "express";
+import express, { type ErrorRequestHandler, type Express } from "express";
 import helmet from "helmet";
 import type { Logger } from "pino";
 
-export function createApp(logger: Logger) {
+export function createApp(logger: Logger): Express {
   const app = express();
 
   app.disable("x-powered-by");
