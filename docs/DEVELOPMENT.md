@@ -43,7 +43,7 @@ pnpm build
 
 Tests use synthetic data, temporary isolated directories and local HTTP servers. They do not call live job sources, paid APIs, Telegram or employer systems.
 
-Repository-level pnpm settings are in `pnpm-workspace.yaml`. CI scans every commit in the pull request range or the range introduced by a push with Gitleaks. On the first push to a branch, it scans all history reachable from the new branch tip. A separate detection test uses a generated synthetic token in a temporary directory. The detection check fails if the scanner reports no finding or cannot complete the scan.
+Repository-level pnpm settings are in `pnpm-workspace.yaml`. CI scans every commit in the pull request range or the range introduced by a push with Gitleaks. On the first push to a branch, it scans all history reachable from the new branch tip. Merge commits are scanned relative to their first parent while all commits in the range remain in scope. A separate detection test puts a generated synthetic token in a disposable merge commit and removes the file before the tip. The detection check fails if the scanner reports no finding or cannot complete the scan.
 
 ## Scope reminder
 

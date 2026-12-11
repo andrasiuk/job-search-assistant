@@ -58,18 +58,37 @@ jobs:
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
             -v "$GITHUB_WORKSPACE:/repo:ro" \
             ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
-            git /repo --log-opts="$range" --redact=100 --exit-code 1
+            git /repo --log-opts="--diff-merges=first-parent $range" --redact=100 --exit-code 1
 
       - name: Verify secret scanner detects a synthetic token
         shell: bash
         run: |
           fixture="$(mktemp -d)"
           trap 'rm -rf "$fixture"' EXIT
-          # Build the fake credential only inside the disposable fixture directory.
+          git -C "$fixture" init --quiet -b main
+          git -C "$fixture" config user.name 'CI fixture'
+          git -C "$fixture" config user.email 'ci-fixture@example.test'
+          git -C "$fixture" commit --quiet --allow-empty -m 'Fixture baseline'
+          base="$(git -C "$fixture" rev-parse HEAD)"
+          git -C "$fixture" switch --quiet -c side
+          touch "$fixture/control.txt"
+          git -C "$fixture" add control.txt
+          git -C "$fixture" commit --quiet -m 'Fixture side branch'
+          git -C "$fixture" switch --quiet main
+          git -C "$fixture" merge --quiet --no-ff --no-commit side
+          # Add the fake credential only to the disposable merge commit.
           digest="$(printf '%s' 'job-search-assistant-gitleaks-fixture' | sha256sum)"
           printf '%s_%s\n' 'ghp' "${digest:0:36}" > "$fixture/synthetic.txt"
+          git -C "$fixture" add synthetic.txt
+          git -C "$fixture" commit --quiet -m 'Add fixture in the merge result'
+          git -C "$fixture" rm --quiet synthetic.txt
+          git -C "$fixture" commit --quiet -m 'Remove fixture before the branch tip'
           status=0
-          docker run --rm -v "$fixture:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f dir /repo --redact --exit-code 23 >/dev/null 2>&1 || status=$?
+          docker run --rm --network none \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            -v "$fixture:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --log-opts="--diff-merges=first-parent $base..HEAD" --redact=100 --exit-code 23 > /dev/null 2>&1 || status=$?
           if [ "$status" -eq 0 ]; then
             echo "Gitleaks did not detect the isolated synthetic test token."
             exit 1
