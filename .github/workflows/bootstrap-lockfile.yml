@@ -38,18 +38,22 @@ jobs:
       - name: Generate the exact workspace lockfile
         run: pnpm install --lockfile-only --ignore-scripts
 
-      - name: Publish lockfile to this task branch
-        run: |
-          git add pnpm-lock.yaml
-          if ! git diff --cached --quiet -- pnpm-lock.yaml; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "chore: generate frozen pnpm lockfile"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
-
       - name: Install from the frozen lockfile
         run: pnpm install --frozen-lockfile
+
+      - name: Format tracked source files
+        run: pnpm exec prettier --write .
+
+      - name: Publish lockfile and formatting to this task branch
+        run: |
+          git add pnpm-lock.yaml
+          git add -u
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: format foundation and pin pnpm lockfile"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Run foundation quality gates
         run: |
