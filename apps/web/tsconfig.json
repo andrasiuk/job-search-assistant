@@ -4,6 +4,7 @@
     "composite": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "resolvePackageJsonImports": true,
     "jsx": "react-jsx",
     "rootDir": "src",
     "outDir": "dist",
