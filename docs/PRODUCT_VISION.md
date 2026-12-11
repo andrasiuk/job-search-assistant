@@ -46,4 +46,4 @@ During local testing, measure discovery yield and source failures, duplicate rat
 
 ## Assumptions and unresolved decisions
 
-The user has an OpenAI API key and a Telegram bot token, obtained privately. Jooble Poland and Greenhouse are initial candidates, subject to the pre-implementation [source feasibility spike](JOB_SOURCE_RESEARCH.md), which also investigates Just Join IT, No Fluff Jobs, LinkedIn and international remote sources. Docker Compose and the stack in [Architecture](ARCHITECTURE.md) are accepted. Model IDs, license, actual sources, retention exceptions and budget limits remain open or proposed defaults.
+The user has an OpenAI API key and a Telegram bot token, obtained privately. Jooble Poland and Greenhouse are initial candidates, subject to the pre-implementation [source feasibility spike](JOB_SOURCE_RESEARCH.md), which also investigates Just Join IT, No Fluff Jobs, LinkedIn and international remote sources. Docker Compose and the stack in [foundation architecture snapshot](ARCHITECTURE.md) are accepted. Model IDs, license, actual sources, retention exceptions and budget limits remain open or proposed defaults.
