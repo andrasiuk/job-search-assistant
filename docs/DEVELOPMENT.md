@@ -65,6 +65,10 @@ Run `pnpm test` directly after a frozen install. The test command builds the sha
 
 Repository-level pnpm settings are in `pnpm-workspace.yaml`. CI scans every commit in the pull request range or the range introduced by a push with Gitleaks. On the first push to a branch, it scans all history reachable from the new branch tip. Merge commits are scanned relative to their first parent while all commits in the range remain in scope. A separate detection test puts a generated synthetic token in a disposable merge commit and removes the file before the tip. The detection check fails if the scanner reports no finding or cannot complete the scan.
 
+## Dependency updates
+
+Dependabot groups the CodeQL `init` and `analyze` actions because both steps must run the same pinned revision. Review the required `validate` and `Analyze TypeScript` checks when updating them.
+
 ## Scope reminder
 
 This milestone provides infrastructure only. Job discovery, profile data, application workflows, selection, AI integrations and live source adapters are not implemented.
